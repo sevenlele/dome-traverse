@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="100%" style="stop-color:#16213e"/>
+    </linearGradient>
+    <linearGradient id="dome" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#64ffda"/>
+      <stop offset="100%" style="stop-color:#2196f3"/>
+    </linearGradient>
+  </defs>
+  <!-- 背景圆 -->
+  <circle cx="64" cy="64" r="60" fill="url(#bg)" stroke="#64ffda" stroke-width="2"/>
+  <!-- 穹顶 -->
+  <path d="M 24 72 Q 64 12 104 72" fill="none" stroke="url(#dome)" stroke-width="4" stroke-linecap="round"/>
+  <!-- 穿越箭头 -->
+  <path d="M 64 30 L 64 70" fill="none" stroke="#64ffda" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 54 58 L 64 72 L 74 58" fill="none" stroke="#64ffda" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 底部线条 -->
+  <line x1="20" y1="75" x2="108" y2="75" stroke="#64ffda" stroke-width="2" opacity="0.5"/>
+  <!-- 点缀 -->
+  <circle cx="36" cy="45" r="2" fill="#64ffda" opacity="0.6"/>
+  <circle cx="92" cy="45" r="2" fill="#64ffda" opacity="0.6"/>
+  <circle cx="64" cy="85" r="1.5" fill="#2196f3" opacity="0.4"/>
+</svg>

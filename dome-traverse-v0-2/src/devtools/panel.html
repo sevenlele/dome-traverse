@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>穹顶穿越 - DevTools</title>
+  <style>
+    :root {
+      --bg: #1a1a2e;
+      --bg2: #16213e;
+      --bg3: #1e2a4a;
+      --hover: #253559;
+      --text: #e8e8e8;
+      --text2: #8892b0;
+      --muted: #5a6785;
+      --accent: #64ffda;
+      --accent-dim: rgba(100,255,218,0.15);
+      --green: #4caf50;
+      --red: #f44336;
+      --blue: #2196f3;
+      --orange: #ff9800;
+      --border: rgba(255,255,255,0.06);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+    }
+    .toolbar h3 {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .toolbar .sep { width:1px; height:16px; background:var(--border); }
+    .btn {
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text2);
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: all 0.15s;
+    }
+    .btn:hover { background:var(--hover); color:var(--text); }
+    .btn.active { border-color:var(--accent); color:var(--accent); background:var(--accent-dim); }
+    .btn.danger { color:var(--red); border-color:rgba(244,67,54,0.3); }
+    .btn.danger:hover { background:rgba(244,67,54,0.1); }
+
+    .stats {
+      display: flex;
+      gap: 20px;
+      padding: 10px 16px;
+      background: var(--bg3);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .stat-item { display:flex; align-items:center; gap:6px; }
+    .stat-value { font-weight:700; font-size:14px; }
+    .stat-label { color:var(--muted); }
+
+    .content { display:flex; height:calc(100vh - 90px); }
+    .request-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .request-list table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .request-list th {
+      position: sticky;
+      top: 0;
+      background: var(--bg2);
+      text-align: left;
+      padding: 6px 12px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+    .request-list td {
+      padding: 5px 12px;
+      font-size: 11px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 300px;
+    }
+    .request-list tr:hover { background:var(--hover); }
+    .request-list tr.selected { background:var(--accent-dim); }
+
+    .tag {
+      display:inline-block;
+      padding:1px 6px;
+      border-radius:3px;
+      font-size:10px;
+      font-weight:600;
+    }
+    .tag-direct { background:rgba(76,175,80,0.15); color:var(--green); }
+    .tag-proxy { background:rgba(244,67,54,0.15); color:var(--red); }
+    .tag-blocked { background:rgba(158,158,158,0.15); color:var(--muted); }
+
+    .detail-panel {
+      width: 360px;
+      border-left: 1px solid var(--border);
+      background: var(--bg2);
+      overflow-y: auto;
+      padding: 16px;
+      display: none;
+    }
+    .detail-panel.visible { display:block; }
+    .detail-section {
+      margin-bottom: 16px;
+    }
+    .detail-title {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      font-size: 11px;
+    }
+    .detail-key { color:var(--text2); }
+    .detail-value { color:var(--text); font-family:monospace; }
+
+    .empty {
+      text-align:center;
+      padding:60px 20px;
+      color:var(--muted);
+    }
+    .empty-icon { font-size:36px; margin-bottom:8px; }
+    .filter-bar {
+      display:flex;
+      gap:4px;
+      padding:0 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <h3>🛡️ 穹顶穿越</h3>
+    <div class="sep"></div>
+    <button class="btn active" data-filter="all">全部</button>
+    <button class="btn" data-filter="proxy">代理</button>
+    <button class="btn" data-filter="direct">直连</button>
+    <button class="btn" data-filter="blocked">拦截</button>
+    <div class="sep"></div>
+    <button class="btn" id="btn-clear">清除</button>
+    <button class="btn" id="btn-export">导出 HAR</button>
+    <div style="flex:1"></div>
+    <span id="status-text" style="color:var(--muted);font-size:11px">监听中...</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat-item">
+      <span class="stat-value" id="stat-total">0</span>
+      <span class="stat-label">总请求</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-proxy" style="color:var(--red)">0</span>
+      <span class="stat-label">代理</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-direct" style="color:var(--green)">0</span>
+      <span class="stat-label">直连</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-size">0 KB</span>
+      <span class="stat-label">传输量</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="request-list">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:50px">#</th>
+            <th style="width:60px">状态</th>
+            <th style="width:50px">方法</th>
+            <th>URL</th>
+            <th style="width:60px">路由</th>
+            <th style="width:70px">耗时</th>
+            <th style="width:70px">大小</th>
+          </tr>
+        </thead>
+        <tbody id="request-tbody"></tbody>
+      </table>
+      <div class="empty" id="empty-state">
+        <div class="empty-icon">📡</div>
+        <p>等待网络请求...</p>
+        <p style="font-size:11px;color:var(--muted)">打开网页后，请求将在此显示</p>
+      </div>
+    </div>
+
+    <div class="detail-panel" id="detail-panel">
+      <div class="detail-section">
+        <div class="detail-title">请求信息</div>
+        <div id="detail-request"></div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-title">响应信息</div>
+        <div id="detail-response"></div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-title">路由信息</div>
+        <div id="detail-routing"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./panel.js"></script>
+</body>
+</html>
